@@ -1,0 +1,22 @@
+# ---- dnsmasq base ----
+listen-address=0.0.0.0
+bind-interfaces
+
+# No uses resolvers del contenedor; definimos upstreams explícitamente
+no-resolv
+# (este marcador será reemplazado por líneas 'server=')
+#UPSTREAMS
+
+# Respuestas locales: apex y www
+address=/${GC_DNS_DOMAIN}/${GC_DNS_A_RECORD}
+address=/www.${GC_DNS_DOMAIN}/${GC_DNS_A_RECORD}
+# Si quieres wildcard:
+# address=/.${GC_DNS_DOMAIN}/${GC_DNS_A_RECORD}
+
+# Defensa básica
+domain-needed
+bogus-priv
+
+# Log (útil para depurar; comenta en prod si quieres)
+log-queries
+log-facility=-

@@ -1,0 +1,32 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: infra/reverse-proxy/Dockerfile
+      # (si tu Dockerfile usa rutas “web/…”, ver nota de más abajo)
+    image: grannycloud/web:latest
+    container_name: grannycloud-web
+    # Si quieres entrar sin puerto en la URL, usa 80:80 (y cierra IIS u otro que ocupe 80)
+    ports:
+      - "80:80"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost/"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+
+  dns:
+    build:
+      context: infra/dns
+      dockerfile: Dockerfile
+    image: grannycloud/dns:latest
+    container_name: grannycloud-dns
+    environment:
+      - GC_DNS_DOMAIN=${GC_DNS_DOMAIN}
+      - GC_DNS_A_RECORD=${GC_DNS_A_RECORD}
+      - GC_DNS_UPSTREAMS=${GC_DNS_UPSTREAMS}
+    ports:
+      - "53:53/udp"
+      - "53:53/tcp"
+    restart: unless-stopped
